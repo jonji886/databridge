@@ -79,6 +79,42 @@ jobs:
       - name: 跑 10 类脏数据基线
         run: python tools/run_golden.py
 
+  package:
+    name: wheel 安装完整性
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # 这个 job 存在的唯一理由：editable 安装指向源码树，数据文件永远读得到，
+      # 会给出**假通过**。只有真正的 wheel 才能证明 package-data 配对了。
+      # 0.2.4 就是这样漏掉的：源码树全绿，pip 装完 validate_config 直接报
+      # 「schema 文件缺失」。
+      - name: 构建 wheel
+        run: python -m pip wheel ./packages/databridge_core -w /tmp/wheels --no-deps
+      - name: 安装 wheel 并校验数据文件与版本
+        run: |
+          python -m pip install /tmp/wheels/*.whl
+          cd /tmp && python - <<'PY'
+          import pathlib, sys
+          import databridge_core
+          from databridge_core.schemas import validate_config
+
+          d = pathlib.Path(databridge_core.__file__).parent / "schemas" / "definitions"
+          files = sorted(p.name for p in d.glob("*.json")) if d.exists() else []
+          if len(files) < 5:
+              sys.exit(f"schema 数据文件未随包安装：{d} 下只有 {files}")
+          validate_config({"target_fields": [{"name": "a"}], "mappings": {"a": "A"}},
+                          "transform.schema.json")
+          print(f"schema 随包安装 ✓ {len(files)} 个文件，校验可用")
+
+          # dynamic version 若失效，wheel 里会退回 0.0.0
+          if databridge_core.__version__ == "0.0.0":
+              sys.exit("动态版本号没生效，请检查 [tool.setuptools.dynamic]")
+          print(f"版本号 ✓ {databridge_core.__version__}")
+          PY
+
   skill-format:
     name: SKILL.md 格式校验
     runs-on: ubuntu-latest

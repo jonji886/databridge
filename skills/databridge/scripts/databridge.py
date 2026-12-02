@@ -42,7 +42,7 @@ from _cli.commands import (  # noqa: E402
 )
 
 PROG = "databridge"
-VERSION = "0.2.4"
+VERSION = "0.2.5"
 
 COMMANDS = {
     "inspect": inspect,

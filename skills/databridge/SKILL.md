@@ -3,7 +3,7 @@ slug: databridge
 name: databridge
 displayName: DataBridge 数据清洗
 displayName_en: DataBridge
-version: 0.2.4
+version: 0.2.5
 summary: 清洗 Excel 与 CSV 脏数据、去重、统一日期金额手机号格式、CSV/Excel/JSON/JSONL 互转、多表合并、按目标表结构做字段映射。纯命令行，不依赖大模型与数据库，输出可追溯。
 description: Clean, transform, validate and prepare tabular data (Excel/CSV/JSON) for migration or import. Use when the user asks to clean a spreadsheet, fix dirty Excel or CSV data, remove duplicates, normalize dates/amounts/phone numbers, convert between CSV/Excel/JSON/JSONL, merge multiple files, map source columns to a target schema, or prepare CRM/ERP import files.
 description_zh: 清洗 Excel 与 CSV 脏数据、按列去重、统一日期/金额/手机号格式、CSV/Excel/JSON/JSONL 互相转换、多表合并、按目标表结构做字段映射、生成可追溯的处理报告。纯命令行运行，不依赖大模型和数据库，同一输入永远得到同一输出。

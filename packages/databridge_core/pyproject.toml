@@ -26,6 +26,11 @@ dev = ["pytest>=8.0"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# schema 是运行时要读的数据文件，不写这一条就不会被装进 wheel。
+# 后果很隐蔽：源码树里跑一切正常，只有 pip 装完才报「schema 文件缺失」。
+[tool.setuptools.package-data]
+databridge_core = ["schemas/definitions/*.json"]
+
 [tool.setuptools.dynamic]
 version = { attr = "databridge_core.__version__" }
 

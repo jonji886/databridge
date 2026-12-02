@@ -22,7 +22,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.2.4"
+__version__ = "0.2.5"
 ENGINE_VERSION = f"databridge-core/{__version__}"
 
 __all__ = ["__version__", "ENGINE_VERSION"]
