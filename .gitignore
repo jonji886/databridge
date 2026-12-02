@@ -6,8 +6,9 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 
-# 构建产物（由 tools/build_skill_dist.py 生成，不入库）
+# 构建产物（tools/build_skill_dist.py 与 uv build 生成，不入库）
 dist/
+build/
 
 # 虚拟环境
 .venv/
