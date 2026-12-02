@@ -166,9 +166,14 @@ def test_jsonl_non_object_line_rejected(tmpdir):
 # XLSX
 # --------------------------------------------------------------------------- #
 def _make_xlsx(path: Path, sheets: dict[str, list[list[object]]]) -> None:
-    from openpyxl import Workbook
+    """造一个 xlsx 样本。
 
-    wb = Workbook()
+    内核的**运行时**零第三方依赖，但造 xlsx 样本绕不开 openpyxl。
+    缺这个库时跳过而不是报错——只想跑 CSV 逻辑的贡献者不该被卡住。
+    """
+    openpyxl = pytest.importorskip("openpyxl", reason="造 xlsx 样本需要 openpyxl")
+
+    wb = openpyxl.Workbook()
     wb.remove(wb.active)
     for name, rows in sheets.items():
         ws = wb.create_sheet(name)

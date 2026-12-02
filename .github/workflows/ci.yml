@@ -25,12 +25,14 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - run: python -m pip install --upgrade pip
-      # 内核声称零第三方依赖，所以这里**不装 openpyxl**：
-      # 如果哪天有人在转换算子里偷偷 import 了 pandas，这一步会立刻红。
-      - run: python -m pip install pytest
-      - name: 安装内核（验证打包配置本身可用）
+      # 分两步，顺序不能换：
+      # 1) 先只装内核本体，确认它真的零第三方依赖（这一步不能装 openpyxl，
+      #    否则「零依赖」这个卖点就无法被验证）
+      # 2) 再装测试所需的 openpyxl —— 造 xlsx 样本绕不开它
+      # 如果哪天有人在转换算子里偷偷 import 了 pandas，第 1 步会立刻红。
+      - name: 只装内核本体
         run: python -m pip install -e ./packages/databridge_core
-      - name: 确认没有偷偷引入第三方依赖
+      - name: 确认运行时零第三方依赖
         run: |
           python - <<'PY'
           import importlib.util, sys
@@ -38,8 +40,10 @@ jobs:
                     if importlib.util.find_spec(m)]
           if leaked:
               sys.exit(f"内核环境出现了不该有的依赖: {leaked}")
-          print("零第三方依赖 ✓")
+          print("运行时零第三方依赖 ✓")
           PY
+      - name: 装测试依赖（openpyxl + pytest）
+        run: python -m pip install "openpyxl>=3.1.5" "pytest>=8.0"
       - name: 跑内核测试
         run: python -m pytest packages/databridge_core/tests -q
 
