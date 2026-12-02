@@ -1,0 +1,50 @@
+{
+  "target_fields": [
+    {"name": "customer_code", "type": "string", "required": true, "max_length": 40},
+    {"name": "customer_name", "type": "string", "required": true, "max_length": 200},
+    {"name": "customer_tier", "type": "string", "enum": ["KEY_ACCOUNT", "VIP", "STANDARD", "PROSPECT"]},
+    {"name": "phone", "type": "phone", "pii": true},
+    {"name": "email", "type": "email", "pii": true},
+    {"name": "credit_limit", "type": "decimal", "scale": 2},
+    {"name": "is_active", "type": "boolean"},
+    {"name": "region", "type": "string", "max_length": 80},
+    {"name": "created_date", "type": "date"}
+  ],
+  "mappings": {
+    "customer_code": "客户编号",
+    "customer_name": "客户名称",
+    "customer_tier": "客户等级",
+    "phone": "联系电话",
+    "email": "电子邮箱",
+    "credit_limit": "信用额度",
+    "is_active": "状态",
+    "region": "地区",
+    "created_date": "创建日期"
+  },
+  "rules": {
+    "customer_tier": [
+      {
+        "rule_type": "enum_map",
+        "config": {
+          "mapping": {"KA": "KEY_ACCOUNT", "VIP": "VIP", "STANDARD": "STANDARD", "黑金": "PROSPECT"},
+          "default": "STANDARD",
+          "on_unknown": "keep"
+        }
+      }
+    ],
+    "is_active": [
+      {
+        "rule_type": "enum_map",
+        "config": {"mapping": {"ACTIVE": "true", "INACTIVE": "false"}, "on_unknown": "keep"}
+      },
+      {"rule_type": "boolean_parse", "config": {}}
+    ],
+    "credit_limit": [
+      {"rule_type": "currency_parse", "config": {"quantize": "0.01"}}
+    ],
+    "created_date": [
+      {"rule_type": "date_parse", "config": {"allow_unix_timestamp": false}}
+    ]
+  },
+  "on_lossy": "error"
+}

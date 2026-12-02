@@ -1,0 +1,18 @@
+{
+  "fields": [
+    {"name": "客户编号", "type": "string"},
+    {"name": "客户名称", "type": "string"},
+    {"name": "客户等级", "type": "string"},
+    {"name": "联系电话", "type": "phone"},
+    {"name": "信用额度", "type": "decimal"},
+    {"name": "创建日期", "type": "date"}
+  ],
+  "rules": [
+    {"code": "REQ-CODE", "rule_type": "required", "target_fields": ["客户编号"]},
+    {"code": "UNQ-CODE", "rule_type": "unique", "target_fields": ["客户编号"]},
+    {"code": "FMT-PHONE", "rule_type": "regex", "target_fields": ["联系电话"], "config": {"pattern": "1[3-9]\\d{9}"}},
+    {"code": "RNG-AMOUNT", "rule_type": "range", "target_fields": ["信用额度"], "config": {"min": 0}},
+    {"code": "ENUM-TIER", "rule_type": "enum", "target_fields": ["客户等级"],
+     "config": {"allowed": ["KA", "VIP", "STANDARD", "PROSPECT"]}, "severity": "WARNING"}
+  ]
+}

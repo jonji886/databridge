@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "databridge-core"
+# 版本号只有一个来源：src/databridge_core/__init__.py 的 __version__。
+# 在这里再写一遍必然漂移——本仓库第一版就写错过（pyproject 0.1.0 / 模块 0.2.4）。
+dynamic = ["version"]
+description = "Deterministic data cleaning, transformation and validation core for DataBridge"
+requires-python = ">=3.11,<3.13"
+license = "Apache-2.0"
+authors = [{ name = "DataBridge" }]
+keywords = ["data-cleaning", "etl", "csv", "excel", "data-migration"]
+
+# 核心算法零第三方依赖：转换算子、表达式沙箱、映射评分、校验、核对全部只用标准库。
+# 读取 Excel / 探测编码所需的库是可选 extras，不装也能跑非表格场景。
+dependencies = []
+
+[project.optional-dependencies]
+excel = ["openpyxl>=3.1.5"]
+encoding = ["charset-normalizer>=3.4.0"]
+readers = ["openpyxl>=3.1.5", "charset-normalizer>=3.4.0"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "databridge_core.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

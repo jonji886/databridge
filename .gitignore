@@ -1,0 +1,24 @@
+# 字节码与缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# 构建产物（由 tools/build_skill_dist.py 生成，不入库）
+dist/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 演示数据（由 examples/generate_demo.py 生成，530KB，不入库）
+examples/customers_10k.xlsx
+
+# 编辑器与系统
+.DS_Store
+.idea/
+.vscode/
+*.swp

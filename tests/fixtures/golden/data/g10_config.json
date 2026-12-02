@@ -1,0 +1,30 @@
+{
+  "fields": [
+    {
+      "name": "订单号"
+    },
+    {
+      "name": "城市"
+    }
+  ],
+  "rules": [
+    {
+      "code": "FK-CITY",
+      "rule_type": "foreign_key",
+      "target_fields": [
+        "城市"
+      ],
+      "config": {
+        "ref_table": "cities",
+        "ref_column": "name"
+      }
+    }
+  ],
+  "lookups": {
+    "cities": [
+      "上海",
+      "北京",
+      "广州"
+    ]
+  }
+}

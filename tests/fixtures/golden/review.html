@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden Dataset 复核清单 · DataBridge</title>
+<style>
+  :root{
+    --bg:#f7f7f8; --card:#fff; --ink:#1a1a1c; --ink2:#55555c; --ink3:#8a8a92;
+    --line:#e6e6e9; --line2:#d4d4d9;
+    --ok:#0d7a4f; --okbg:#e8f5ee;
+    --warn:#a86400; --warnbg:#fdf3e0;
+    --bad:#b3261e; --badbg:#fdecea;
+    --accent:#2a5db0; --accentbg:#eef3fb;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:0 20px 80px;background:var(--bg);color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1160px;margin:0 auto}
+
+  header{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+  h1{font-size:26px;font-weight:650;letter-spacing:-.3px;margin:0 0 8px}
+  .sub{color:var(--ink2);font-size:14px;margin:0}
+  .meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:20px}
+  .meta div{font-size:13px;color:var(--ink3)}
+  .meta b{display:block;font-size:19px;color:var(--ink);font-weight:600;margin-bottom:2px;font-variant-numeric:tabular-nums}
+
+  .callout{margin:26px 0;padding:16px 20px;border-radius:10px;border:1px solid var(--warnbg);
+    background:var(--warnbg);font-size:14px;color:#5c3a00}
+  .callout b{color:#3d2600}
+
+  h2{font-size:18px;font-weight:640;margin:44px 0 14px;letter-spacing:-.2px}
+  h2 .cnt{font-size:13px;font-weight:400;color:var(--ink3);margin-left:8px}
+
+  table.ov{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+    border-radius:10px;overflow:hidden;font-size:13.5px}
+  table.ov th{text-align:left;padding:10px 14px;background:#fbfbfc;border-bottom:1px solid var(--line);
+    font-weight:600;color:var(--ink2);font-size:12.5px;letter-spacing:.02em}
+  table.ov td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.ov tr:last-child td{border-bottom:none}
+  table.ov td.id{font-family:var(--mono);font-size:12.5px;color:var(--ink3);white-space:nowrap}
+  table.ov td.cat{white-space:nowrap}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:16px 0;overflow:hidden}
+  .card-h{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);
+    background:#fbfbfc;flex-wrap:wrap}
+  .card-h .gid{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);
+    background:var(--accentbg);padding:2px 8px;border-radius:5px}
+  .card-h .title{font-weight:600;font-size:15px}
+  .card-h .sp{flex:1}
+  .tag{font-size:12px;padding:2px 9px;border-radius:20px;font-weight:500;white-space:nowrap}
+  .tag.ok{background:var(--okbg);color:var(--ok)}
+  .tag.draft{background:var(--warnbg);color:var(--warn)}
+  .card-b{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+  @media(max-width:860px){.card-b{grid-template-columns:1fr}}
+  .lbl{font-size:11.5px;font-weight:600;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+
+  table.data{width:100%;border-collapse:collapse;font-size:13px;font-family:var(--mono)}
+  table.data th,table.data td{padding:5px 9px;border:1px solid var(--line);text-align:left;
+    white-space:pre;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+  table.data th{background:#f4f4f6;font-weight:600;color:var(--ink2)}
+  table.data td.rn{color:var(--ink3);text-align:right;background:#fafafb;user-select:none;width:34px}
+  table.data tr.hl td{background:var(--warnbg)}
+  table.data td.empty{color:#c4c4cc;font-style:italic}
+
+  code.cmd{display:block;font-family:var(--mono);font-size:12.5px;background:#f4f4f6;
+    padding:10px 12px;border-radius:7px;color:#242430;word-break:break-all;line-height:1.55;
+    border:1px solid var(--line)}
+  code.cmd .c{color:var(--accent);font-weight:600}
+
+  dl.kv{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13px}
+  dl.kv dt{color:var(--ink3);white-space:nowrap}
+  dl.kv dd{margin:0;font-family:var(--mono);font-size:12.5px}
+  dl.kv dd.pass{color:var(--ok)}
+  dl.kv dd.fail{color:var(--bad)}
+
+  .note{margin-top:14px;padding:11px 14px;background:#fafafb;border-left:3px solid var(--line2);
+    border-radius:0 6px 6px 0;font-size:13px;color:var(--ink2)}
+  .note b{color:var(--ink)}
+  .ask{margin-top:12px;padding:11px 14px;background:var(--warnbg);border-left:3px solid #e8b04b;
+    border-radius:0 6px 6px 0;font-size:13px;color:#5c3a00}
+  .ask b{color:#3d2600}
+
+  pre.out{margin:0;font-family:var(--mono);font-size:12px;background:#f4f4f6;padding:10px 12px;
+    border-radius:7px;overflow-x:auto;border:1px solid var(--line);line-height:1.5}
+  .disc{padding:7px 12px;border-radius:7px;font-size:12.5px;margin-top:8px}
+  .disc.q{background:var(--badbg);color:#7a1a14}
+  .disc.g{background:var(--okbg);color:#0a5c3b}
+
+  ol.judge{padding-left:22px;margin:14px 0}
+  ol.judge li{margin-bottom:14px;font-size:14px}
+  ol.judge b{display:block;margin-bottom:3px}
+  ol.judge .why{color:var(--ink2);font-size:13.5px}
+  .hint{color:var(--ink3);font-size:13px;margin-top:8px}
+  .res,.open{margin-top:12px;padding:11px 14px;border-radius:0 6px 6px 0;font-size:13px}
+  .res{background:var(--okbg);border-left:3px solid #4caf82;color:#0a5c3b}
+  .open{background:#fff8e6;border-left:3px solid #e0a83c;color:#6b4a05}
+  .res b,.open b{display:inline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Golden Dataset 复核清单</h1>
+  <p class="sub">已于 2026-12-02 逐条复核确认（<code style="font-family:var(--mono);font-size:12px">ground_truth_source: human_reviewed</code>）。本页保留为复核记录：数据、预期、实测三者一致。</p>
+  <div class="meta">
+    <div><b>10</b>用例</div>
+    <div><b>10 / 10</b>实测与预期一致</div>
+    <div><b>10</b>已复核</div>
+    <div><b>5 / 5</b>取舍已裁定</div>
+    <div><b>2026-12-02</b>生成时间</div>
+  </div>
+</header>
+
+<div class="callout" style="background:var(--okbg);border-color:#c8e6d5;color:#0a5c3b">
+  <b>全部结案。</b>
+  10 条用例确认通过；5 项产品取舍已于 2026-12-02 全部裁定，无遗留开放问题。
+  其中 g03（去重值冲突告警）与 g07（补手机号规则）改变了行为或示例，已重新跑过验证。
+</div>
+
+<h2>总览</h2>
+<table class="ov">
+  <thead><tr><th>ID</th><th>类别</th><th>命令</th><th>判定点</th><th>实测</th><th>复核</th></tr></thead>
+  <tbody>
+    <tr><td class="id">g01</td><td class="cat">脏 Excel</td><td><code style="font-family:var(--mono);font-size:12px">inspect</code></td><td>表头在第 2 行仍能识别</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g02</td><td class="cat">GBK 编码</td><td><code style="font-family:var(--mono);font-size:12px">inspect</code></td><td>自动探测 gb18030</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g03</td><td class="cat">重复行</td><td><code style="font-family:var(--mono);font-size:12px">clean</code></td><td>保留首次出现，2 行被丢</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g04</td><td class="cat">空值</td><td><code style="font-family:var(--mono);font-size:12px">profile</code></td><td>空行也计入统计</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g05</td><td class="cat">混合日期</td><td><code style="font-family:var(--mono);font-size:12px">clean --normalize</code></td><td>4 种格式统一，1 行隔离</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g06</td><td class="cat">混合金额</td><td><code style="font-family:var(--mono);font-size:12px">clean --normalize</code></td><td>货币符号/会计负数/拆列</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g07</td><td class="cat">联系方式</td><td><code style="font-family:var(--mono);font-size:12px">validate</code></td><td>只抓邮箱错，放过手机号</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g08</td><td class="cat">映射歧义</td><td><code style="font-family:var(--mono);font-size:12px">map</code></td><td>两列抢一个目标 → 冲突</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g09</td><td class="cat">类型冲突</td><td><code style="font-family:var(--mono);font-size:12px">clean --config</code></td><td>2.7 拒绝而非截断</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+    <tr><td class="id">g10</td><td class="cat">跨表引用</td><td><code style="font-family:var(--mono);font-size:12px">validate</code></td><td>「火星」不在城市表</td><td><span class="tag ok">一致</span></td><td><span class="tag ok">confirmed</span></td></tr>
+  </tbody>
+</table>
+
+<h2>逐条明细 <span class="cnt">行号为文件行号，表头算第 1 行</span></h2>
+
+<!-- g01 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g01</span><span class="title">脏 Excel —— 表头不在第 1 行</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g01_dirty.xlsx · sheet「客户」）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>客户主数据导出报表</td><td class="empty">—</td><td class="empty">—</td></tr>
+        <tr><td class="rn">2</td><td>客户编号</td><td>客户名称</td><td>信用额度</td></tr>
+        <tr><td class="rn">3</td><td>C1</td><td>甲公司</td><td>1000.00</td></tr>
+        <tr><td class="rn">4</td><td>C2</td><td>" 乙公司 "</td><td>2000.00</td></tr>
+        <tr class="hl"><td class="rn">5</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td></tr>
+        <tr><td class="rn">6</td><td>C4</td><td>丁公司</td><td>4000.00</td></tr>
+      </table>
+      <div class="note">真实导出文件的典型样子：第 1 行是报表标题，第 5 行是隔离空行，乙公司带首尾空格。<b>这三个坑必须同时处理才对</b>。</div>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">inspect</span> --input g01_dirty.xlsx --sheet 客户 --header-row 2</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>exit_code</dt><dd class="pass">0 → 0</dd>
+        <dt>headers</dt><dd class="pass">客户编号 / 客户名称 / 信用额度</dd>
+        <dt>rows_sampled</dt><dd class="pass">4 → 4</dd>
+      </dl>
+      <div class="res"><b>已确认：</b>全空行计入总行数（4 行）。inspect 保持「如实反映文件内容」，跳过空行由 clean 的 <code>--drop-empty</code> 负责——诊断工具不该替用户悄悄减少行数。</div>
+    </div>
+  </div>
+</div>
+
+<!-- g02 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g02</span><span class="title">GBK 编码 —— 不加参数也要能读</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g02_gbk.csv · GBK 字节）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>客户编号</td><td>客户名称</td><td>城市</td></tr>
+        <tr><td class="rn">2</td><td>C1</td><td>上海恒信</td><td>上海</td></tr>
+        <tr><td class="rn">3</td><td>C2</td><td>北京华远</td><td>北京</td></tr>
+      </table>
+      <div class="note">文件不带 BOM，用 UTF-8 打开会得到乱码。这是国产 ERP 导出最常见的情况。</div>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">inspect</span> --input g02_gbk.csv</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>exit_code</dt><dd class="pass">0 → 0</dd>
+        <dt>encoding</dt><dd class="pass">gb18030 或 gbk → gb18030</dd>
+        <dt>headers</dt><dd class="pass">中文正确解出</dd>
+      </dl>
+      <div class="note">中文能正确解出，说明探测没走「猜错再兜底」的路径。</div>
+    </div>
+  </div>
+</div>
+
+<!-- g03 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g03</span><span class="title">重复行 —— 同键不同值，保留哪个</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g03_dupes.csv）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>客户编号</td><td>客户名称</td><td>金额</td></tr>
+        <tr><td class="rn">2</td><td>C1</td><td>甲公司</td><td>100</td></tr>
+        <tr><td class="rn">3</td><td>C2</td><td>乙公司</td><td>200</td></tr>
+        <tr class="hl"><td class="rn">4</td><td>C1</td><td>甲公司</td><td>100</td></tr>
+        <tr class="hl"><td class="rn">5</td><td>C2</td><td>乙公司</td><td>999</td></tr>
+        <tr><td class="rn">6</td><td>C3</td><td>丙公司</td><td>300</td></tr>
+      </table>
+      <div class="note">第 5 行 C2 的金额是 <b>999 而不是 200</b>——不是完全重复，是「同键不同值」。这种情况丢哪一条有业务后果。</div>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">clean</span> --input g03_dupes.csv --dedupe-on 客户编号 --output out.csv</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>total</dt><dd class="pass">5 → 5</dd>
+        <dt>written</dt><dd class="pass">3 → 3</dd>
+        <dt>dropped_duplicate</dt><dd class="pass">2 → 2</dd>
+        <dt>保留的 C2 金额</dt><dd class="pass">200（首次出现）</dd>
+      </dl>
+      <div class="res"><b>已定：保留首次 + 告警（v0.2.4）。</b>去重策略不变，但第 5 行的 999 被丢弃时会输出汇总告警。<br>实际输出：<code>有 1 行的去重键重复但其他列的值不同，已按「保留首次出现」处理（键：客户编号=C2）</code><br>同时写入 <code>report.dedupe_value_conflicts</code>。完全重复的行不触发。</div>
+    </div>
+  </div>
+</div>
+
+<!-- g04 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g04</span><span class="title">空值统计 —— 空行算不算一行</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g04_nulls.csv）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>客户编号</td><td>客户名称</td><td>金额</td></tr>
+        <tr><td class="rn">2</td><td>C1</td><td class="empty">空</td><td class="empty">空</td></tr>
+        <tr><td class="rn">3</td><td>C2</td><td>乙公司</td><td class="empty">空</td></tr>
+        <tr><td class="rn">4</td><td class="empty">空</td><td class="empty">空</td><td>300</td></tr>
+        <tr><td class="rn">5</td><td class="empty">空</td><td class="empty">空</td><td class="empty">空</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">profile</span> --input g04_nulls.csv</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>total_rows</dt><dd class="pass">4 → 4</dd>
+        <dt>客户名称 null</dt><dd class="pass">3 → 3</dd>
+        <dt>客户编号 null</dt><dd class="pass">2 → 2</dd>
+        <dt>金额 null</dt><dd class="pass">3 → 3</dd>
+      </dl>
+      <div class="note">profile 是<b>只读诊断</b>，不丢空行——用户得先看到「有 1 行全空」，才知道 clean 会删掉它。</div>
+    </div>
+  </div>
+</div>
+
+<!-- g05 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g05</span><span class="title">混合日期格式 —— 歧义格式怎么解</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g05_dates.csv）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>编号</td><td>创建日期</td><td>格式</td></tr>
+        <tr><td class="rn">2</td><td>1</td><td>2024-01-15</td><td>ISO</td></tr>
+        <tr><td class="rn">3</td><td>2</td><td>2024/02/03</td><td>斜杠</td></tr>
+        <tr><td class="rn">4</td><td>3</td><td>20240315</td><td>紧凑</td></tr>
+        <tr class="hl"><td class="rn">5</td><td>4</td><td>2024-13-45</td><td>非法</td></tr>
+        <tr><td class="rn">6</td><td>5</td><td class="empty">空</td><td>空值</td></tr>
+        <tr class="hl"><td class="rn">7</td><td>6</td><td>15/03/2024</td><td>日/月/年</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">clean</span> --input g05_dates.csv --normalize --output out.csv --quarantine bad.csv</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>exit_code</dt><dd class="pass">4 → 4</dd>
+        <dt>total / written</dt><dd class="pass">6 / 5</dd>
+        <dt>quarantined</dt><dd class="pass">1 → 1</dd>
+        <dt>隔离原因</dt><dd class="pass">无法解析日期: 2024-13-45</dd>
+      </dl>
+      <div class="lbl" style="margin-top:14px">实际写出</div>
+      <pre class="out">编号,创建日期
+1,2024-01-15
+2,2024-02-03
+3,2024-03-15
+5,
+6,2024-03-15   ← 15/03/2024</pre>
+      <div class="disc g"><b>已确认，接受歧义风险。</b>第 7 行 <code>15/03/2024</code> 按 <b>日/月/年</b> 解成 2024-03-15。<br><b>残留风险：</b>若源系统实为月/日/年，日期会整体错位，且无法从输出反推原始格式（<code>20240315</code> 得到同一个结果）。文档中需提示用户核对歧义日期，或显式指定格式。</div>
+    </div>
+  </div>
+</div>
+
+<!-- g06 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g06</span><span class="title">混合金额 —— 货币符号 / 会计负数 / 未加引号的千分位</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g06_amounts.csv）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>编号</td><td>金额</td><td>形态</td></tr>
+        <tr><td class="rn">2</td><td>1</td><td>"¥1,000.00"</td><td>带引号</td></tr>
+        <tr><td class="rn">3</td><td>2</td><td>USD 2000</td><td>币种前缀</td></tr>
+        <tr><td class="rn">4</td><td>3</td><td>(1200.00)</td><td>会计负数</td></tr>
+        <tr class="hl"><td class="rn">5</td><td>4</td><td>3,000.00</td><td>未加引号 → 拆列</td></tr>
+        <tr><td class="rn">6</td><td>5</td><td>abc</td><td>非数字</td></tr>
+      </table>
+      <div class="note">第 5 行 <b>没有引号</b>，CSV 会把它拆成 <code>3</code> 和 <code>000.00</code> 两个字段——这是数据本身的坑，不是工具的问题。</div>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">clean</span> --input g06_amounts.csv --normalize --output out.csv --quarantine bad.csv</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>exit_code</dt><dd class="pass">4 → 4</dd>
+        <dt>total / written</dt><dd class="pass">5 / 4</dd>
+        <dt>quarantined</dt><dd class="pass">1 → 1</dd>
+        <dt>隔离原因</dt><dd class="pass">金额 不是合法金额: abc</dd>
+      </dl>
+      <div class="lbl" style="margin-top:14px">实际写出</div>
+      <pre class="out">编号,金额
+1,1000      ← ¥1,000.00
+2,2000      ← USD 2000
+3,-1200     ← (1200.00) 会计负数
+4,3         ← 3,000.00 被拆列，只取到 3</pre>
+      <div class="disc g"><b>已确认为缺陷并修复（v0.2.2）。</b>原文 <code>3,000.00</code> 被写成 <code>3</code>，原来<b>零告警</b>。<br>根因不在 clean，而在读取层的 <code>align_row</code>：文档说「截断时保留原始数据」，实现里根本没有返回值，截断后无痕。<br>现在 <code>Table.width_mismatches</code> 记录每处截断，clean 输出汇总告警 + <code>report.column_mismatch</code>。本行现在的实际输出：<br><code>有 1 行的列数与表头不一致（表头 2 列），共丢弃 1 个多余单元格；行号 5</code><br><b>仍未处理：</b><code>USD 2000</code> 剔掉币种后当人民币 2000，无汇率、无币种列。</div>
+    </div>
+  </div>
+</div>
+
+<!-- g07 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g07</span><span class="title">联系方式校验 —— 哪些该被拦下</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g07_contact.csv）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>编号</td><td>手机号</td><td>邮箱</td></tr>
+        <tr><td class="rn">2</td><td>1</td><td>13800001111</td><td>a@example.com</td></tr>
+        <tr><td class="rn">3</td><td>2</td><td>+86 138-0000-2222</td><td>b@example.com</td></tr>
+        <tr class="hl"><td class="rn">4</td><td>3</td><td>1380000</td><td>not-an-email</td></tr>
+        <tr><td class="rn">5</td><td>4</td><td class="empty">空</td><td>c@example.com</td></tr>
+      </table>
+      <div class="lbl" style="margin-top:14px">规则（g07_rules.json）</div>
+      <pre class="out">REQ-ID     required  编号
+FMT-EMAIL  regex     邮箱  ^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$
+（手机号没有任何规则）</pre>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">validate</span> --input g07_contact.csv --config g07_rules.json</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>exit_code</dt><dd class="pass">4 → 4</dd>
+        <dt>failed</dt><dd class="pass">1 → 1</dd>
+        <dt>failing_row</dt><dd class="pass">4 → 4（文件行号）</dd>
+        <dt>failed 规则</dt><dd class="pass">FMT-EMAIL</dd>
+      </dl>
+      <div class="disc g">第 4 行邮箱 <code>not-an-email</code> 被抓住；第 3 行带 +86 和横线的手机号<b>不算失败</b>，因为手机号没配规则。</div>
+      <div class="res"><b>已定：补宽松手机号规则（v0.2.4）。</b>允许 <code>+86</code> 前缀与空格/横线，只抓位数明显错误。<br>现在的实际结果：<code>+86 138-0000-2222</code> 通过，<code>1380000</code> 被抓出。<br>该行同时触发 <code>FMT-PHONE</code> 与 <code>FMT-EMAIL</code> 两条规则，但只算 1 个失败行。<b>预期值已更新并重新复核。</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- g08 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g08</span><span class="title">映射歧义 —— 两列抢一个目标字段</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g08_ambiguous.csv）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>客户名称</td><td>公司名称</td><td>联系人</td><td>是否主联系人</td></tr>
+        <tr><td class="rn">2</td><td>甲公司</td><td>甲公司有限</td><td>张三</td><td>是</td></tr>
+        <tr><td class="rn">3</td><td>乙公司</td><td>乙公司股份</td><td>李四</td><td>否</td></tr>
+      </table>
+      <div class="note">目标 <code>customer_name</code> 的 aliases 同时包含「客户名称」和「公司名称」——两列都完美匹配，必须报冲突而不是自己选一个。</div>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">map</span> --input g08_ambiguous.csv --target-schema g08_target.json</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>exit_code</dt><dd class="pass">0 → 0</dd>
+        <dt>conflict_target</dt><dd class="pass">customer_name → customer_name</dd>
+        <dt>needs_confirmation</dt><dd class="pass">≥3 → 4（全部）</dd>
+      </dl>
+      <pre class="out">客户名称    → customer_name   conf 1.00  需确认
+公司名称    → customer_name   conf 1.00  需确认  ← 冲突
+联系人      → contact_name    conf 1.00  需确认
+是否主联系人 → is_primary      conf 1.00  需确认</pre>
+      <div class="res"><b>已定：保持整批确认（行为不变）。</b>同批有冲突就全部要求确认。<br>理由：CLI 无法表达「折叠展示」，「只确认冲突项」会让用户跳过整批审阅，可能漏看不冲突却映射错的字段。代价是 1.00 置信度失去区分度，接受。</div>
+    </div>
+  </div>
+</div>
+
+<!-- g09 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g09</span><span class="title">类型冲突 —— 2.7 转整数，截断还是拒绝</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g09_types.csv → 目标数量为 integer）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>编号</td><td>数量</td><td>问题</td></tr>
+        <tr class="hl"><td class="rn">2</td><td>1</td><td>2.7</td><td>有小数</td></tr>
+        <tr><td class="rn">3</td><td>2</td><td>10.0</td><td>整数值</td></tr>
+        <tr class="hl"><td class="rn">4</td><td>3</td><td>abc</td><td>非数字</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">clean</span> --input g09_types.csv --config g09_config.json --output out.csv --quarantine bad.csv</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>exit_code</dt><dd class="pass">4 → 4</dd>
+        <dt>total</dt><dd class="pass">3 → 3</dd>
+        <dt>written</dt><dd class="pass">1 → 1</dd>
+        <dt>quarantined</dt><dd class="pass">2 → 2</dd>
+      </dl>
+      <div class="lbl" style="margin-top:14px">实际写出与隔离</div>
+      <pre class="out">写出:  编号,数量
+       2,10          ← 10.0 可接受
+
+隔离:  2.7  → 数量的值 2.7 含小数部分，转整数会丢失精度
+       abc  → 数量 不是合法整数</pre>
+      <div class="disc g"><b>2.7 被拒绝而不是截断成 2</b>——这是刻意的。静默截断会让「单价 2.7 元 × 100 个」变成 200 元而不是 270 元，属于无声错账。</div>
+    </div>
+  </div>
+</div>
+
+<!-- g10 -->
+<div class="card">
+  <div class="card-h"><span class="gid">g10</span><span class="title">跨表引用 ——「火星」不是城市</span><span class="sp"></span><span class="tag ok">实测一致</span><span class="tag ok">confirmed</span></div>
+  <div class="card-b">
+    <div>
+      <div class="lbl">数据（g10_orders.csv）</div>
+      <table class="data">
+        <tr><td class="rn">1</td><td>订单号</td><td>城市</td><td>金额</td></tr>
+        <tr><td class="rn">2</td><td>SO1</td><td>上海</td><td>100</td></tr>
+        <tr class="hl"><td class="rn">3</td><td>SO2</td><td>火星</td><td>200</td></tr>
+        <tr><td class="rn">4</td><td>SO3</td><td>北京</td><td>300</td></tr>
+      </table>
+      <div class="lbl" style="margin-top:14px">关联数据集（由配置注入）</div>
+      <pre class="out">cities = [上海, 北京, 广州]</pre>
+    </div>
+    <div>
+      <div class="lbl">命令</div>
+      <code class="cmd"><span class="c">validate</span> --input g10_orders.csv --config g10_config.json</code>
+      <div class="lbl" style="margin-top:16px">预期 → 实测</div>
+      <dl class="kv">
+        <dt>exit_code</dt><dd class="pass">4 → 4</dd>
+        <dt>failed</dt><dd class="pass">1 → 1</dd>
+        <dt>failing_row</dt><dd class="pass">3 → 3</dd>
+        <dt>失败消息</dt><dd class="pass">城市=火星 在 cities.name 中不存在</dd>
+      </dl>
+      <div class="note">这是一个需要 PostgreSQL 的校验场景，在脱离数据库的 CLI 里用 <b>配置注入取值集合</b>（<code>lookups</code>）实现——不需要数据库连接。</div>
+      <div class="res"><b>已定：补充文档警告（v0.2.4）。</b><code>lookups</code> 集合不全时合法值会被判成引用失败，而报错写「在 cities.name 中不存在」，看起来像数据错了。<br>已在 <code>references/config-format.md</code> 加警告：<b>值域不封闭时不要用 <code>foreign_key</code></b>，改用 <code>regex</code> 或宽松白名单。</div>
+    </div>
+  </div>
+</div>
+
+<h2>复核结论 <span class="cnt">5 项取舍全部裁定，2026-12-02</span></h2>
+
+<ol class="judge">
+  <li><b>g03 去重值冲突 → 保留首次 + 告警</b>
+    <span class="why">策略不变，新增汇总告警与 <code>report.dedupe_value_conflicts</code>。完全重复的行不触发。</span></li>
+  <li><b>g05 歧义日期 → 按 日/月/年 解析，接受风险</b>
+    <span class="why">残留风险：若源系统是月/日/年，日期整体错位且无法从输出反推。文档需提示用户核对。</span></li>
+  <li><b>g06 列数不符静默丢列 → 确认为缺陷，已修复</b>
+    <span class="why">根因在读取层 <code>align_row</code>（文档承诺保留溢出、实现没有返回值）。改为记录 <code>width_mismatches</code> 并输出汇总告警。</span></li>
+  <li><b>g07 手机号规则 → 补宽松规则</b>
+    <span class="why">允许 <code>+86</code> 与横线，只抓位数错误。预期值已更新并重新复核。</span></li>
+  <li><b>g08 映射确认 → 保持整批确认</b>
+    <span class="why">CLI 无法折叠展示，「只确认冲突项」会让用户跳过整批审阅。接受 1.00 置信度失去区分度的代价。</span></li>
+</ol>
+
+<p class="hint">以上与 <code>cases.json</code> 的 <code>review.resolved</code> 一一对应，<code>review.open_questions</code> 已清空。g10 的 <code>lookups</code> 完整性提示作为文档警告补入 <code>references/config-format.md</code>，不改变行为。</p>
+
+</div>
+</body>
+</html>

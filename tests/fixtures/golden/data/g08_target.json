@@ -1,0 +1,27 @@
+{
+  "target_fields": [
+    {
+      "name": "customer_name",
+      "type": "string",
+      "required": true,
+      "aliases": [
+        "客户名称",
+        "公司名称"
+      ]
+    },
+    {
+      "name": "contact_name",
+      "type": "string",
+      "aliases": [
+        "联系人"
+      ]
+    },
+    {
+      "name": "is_primary",
+      "type": "boolean",
+      "aliases": [
+        "是否主联系人"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "target_fields": [
+    {"name": "customer_code", "type": "string", "required": true, "max_length": 40,
+     "aliases": ["客户编号", "客户编码", "客户号", "cust_code", "customer_no"]},
+    {"name": "customer_name", "type": "string", "required": true, "max_length": 200,
+     "aliases": ["客户名称", "客户姓名", "公司名称", "cust_name"]},
+    {"name": "customer_tier", "type": "string", "enum": ["KEY_ACCOUNT", "VIP", "STANDARD", "PROSPECT"],
+     "aliases": ["客户等级", "客户级别", "客户类型"]},
+    {"name": "phone", "type": "phone", "pii": true,
+     "aliases": ["手机号", "电话", "联系电话", "mobile", "tel"]},
+    {"name": "email", "type": "email", "pii": true,
+     "aliases": ["邮箱", "电子邮箱", "邮件地址"]},
+    {"name": "credit_limit", "type": "decimal", "precision": 18, "scale": 2,
+     "aliases": ["信用额度", "授信额度", "额度"]},
+    {"name": "is_active", "type": "boolean",
+     "aliases": ["是否有效", "启用状态", "状态"]},
+    {"name": "region", "type": "string", "max_length": 80,
+     "aliases": ["地区", "区域", "省份", "城市"]},
+    {"name": "created_date", "type": "date",
+     "aliases": ["创建日期", "建立日期", "注册日期"]}
+  ],
+  "synonyms": {
+    "customer_code": ["客户ID"],
+    "is_active": ["是否启用"]
+  }
+}

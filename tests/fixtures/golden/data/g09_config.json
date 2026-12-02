@@ -1,0 +1,16 @@
+{
+  "target_fields": [
+    {
+      "name": "编号",
+      "type": "string"
+    },
+    {
+      "name": "数量",
+      "type": "integer"
+    }
+  ],
+  "mappings": {
+    "编号": "编号",
+    "数量": "数量"
+  }
+}

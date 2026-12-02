@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "generated_by": "tools/build_golden.py",
+  "ground_truth_source": "human_reviewed",
+  "review_required": false,
+  "cases": [
+    {
+      "id": "g01",
+      "category": "excel_dirty",
+      "input": "data/g01_dirty.xlsx",
+      "command": [
+        "inspect",
+        "--sheet",
+        "客户",
+        "--header-row",
+        "2"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "headers": [
+          "客户编号",
+          "客户名称",
+          "信用额度"
+        ],
+        "rows_sampled": 4
+      },
+      "status": "confirmed",
+      "note": "表头在第 2 行；第 5 行全空但仍算一行；乙公司有首尾空格",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g02",
+      "category": "csv_encoding",
+      "input": "data/g02_gbk.csv",
+      "command": [
+        "inspect"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "encoding_in": [
+          "gb18030",
+          "gbk"
+        ],
+        "headers": [
+          "客户编号",
+          "客户名称",
+          "城市"
+        ]
+      },
+      "status": "confirmed",
+      "note": "GBK 编码，应自动探测并正确解出中文",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g03",
+      "category": "duplicates",
+      "input": "data/g03_dupes.csv",
+      "command": [
+        "clean",
+        "--dedupe-on",
+        "客户编号",
+        "--output",
+        "{tmp}/out.csv"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "total": 5,
+        "written": 3,
+        "dropped_duplicate": 2,
+        "warnings_contains": "去重键重复但其他列的值不同",
+        "dedupe_value_conflicts": 1
+      },
+      "status": "confirmed",
+      "note": "按客户编号去重保留首次出现：C1 保留第 1 行，C2 保留第 2 行（金额 200 而非 999）。2026-12-02 定：同键不同值必须告警，C2 的 999 被丢弃要能被用户看到",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g04",
+      "category": "nulls",
+      "input": "data/g04_nulls.csv",
+      "command": [
+        "profile"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "total_rows": 4,
+        "客户名称_null_count": 3,
+        "客户编号_null_count": 2
+      },
+      "status": "confirmed",
+      "note": "profile 不丢空行，全空行也计入；列名空值统计按非空值计算",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g05",
+      "category": "mixed_dates",
+      "input": "data/g05_dates.csv",
+      "command": [
+        "clean",
+        "--normalize",
+        "--output",
+        "{tmp}/out.csv",
+        "--quarantine",
+        "{tmp}/bad.csv"
+      ],
+      "expected": {
+        "exit_code": 4,
+        "total": 6,
+        "quarantined": 1,
+        "quarantine_reason_contains": "无法解析日期"
+      },
+      "status": "confirmed",
+      "note": "只有 2024-13-45 非法；空值不算失败；15/03/2024 在默认格式表里（%d/%m/%Y）",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g06",
+      "category": "mixed_amounts",
+      "input": "data/g06_amounts.csv",
+      "command": [
+        "clean",
+        "--normalize",
+        "--output",
+        "{tmp}/out.csv",
+        "--quarantine",
+        "{tmp}/bad.csv"
+      ],
+      "expected": {
+        "exit_code": 4,
+        "total": 5,
+        "quarantined": 1,
+        "quarantine_reason_contains": "不是合法金额"
+      },
+      "status": "confirmed",
+      "note": "abc 被隔离（消息来自 coerce_value 的 decimal 分支）；(1200.00) 是会计负数；第 4 行 3,000.00 未加引号会被 CSV 拆列——这是数据本身的坑",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g07",
+      "category": "contact",
+      "input": "data/g07_contact.csv",
+      "command": [
+        "validate",
+        "--config",
+        "{fixtures}/g07_rules.json"
+      ],
+      "expected": {
+        "exit_code": 4,
+        "failed": 1,
+        "failing_row": 4,
+        "rule_failures": {
+          "FMT-PHONE": 1,
+          "FMT-EMAIL": 1
+        }
+      },
+      "status": "confirmed",
+      "note": "数据第 3 条（文件第 4 行）手机号 7 位、邮箱格式错，一条规则各计一次失败，但只算 1 个失败行。2026-12-02 定：示例补宽松手机号规则，允许 +86 前缀与空格/横线，只抓位数错误",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g08",
+      "category": "mapping_ambiguity",
+      "input": "data/g08_ambiguous.csv",
+      "command": [
+        "map",
+        "--target-schema",
+        "{fixtures}/g08_target.json"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "conflict_target": [
+          "customer_name"
+        ],
+        "needs_confirmation_min": 3
+      },
+      "status": "confirmed",
+      "note": "客户名称与公司名称都指向 customer_name，必须报冲突并全部要求确认",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g09",
+      "category": "type_conflict",
+      "input": "data/g09_types.csv",
+      "command": [
+        "clean",
+        "--config",
+        "{fixtures}/g09_config.json",
+        "--output",
+        "{tmp}/out.csv",
+        "--quarantine",
+        "{tmp}/bad.csv"
+      ],
+      "expected": {
+        "exit_code": 4,
+        "total": 3,
+        "written": 1,
+        "quarantined": 2
+      },
+      "status": "confirmed",
+      "note": "2.7 被拒绝而不是截断成 2；10.0 是整数值可接受；abc 不是数字",
+      "reviewed_at": "2026-12-02"
+    },
+    {
+      "id": "g10",
+      "category": "cross_table",
+      "input": "data/g10_orders.csv",
+      "command": [
+        "validate",
+        "--config",
+        "{fixtures}/g10_config.json"
+      ],
+      "expected": {
+        "exit_code": 4,
+        "failed": 1,
+        "failing_row": 3
+      },
+      "status": "confirmed",
+      "note": "「火星」不在城市表里；lookups 由配置注入，不查数据库",
+      "reviewed_at": "2026-12-02"
+    }
+  ],
+  "reviewed_at": "2026-12-02",
+  "review": {
+    "method": "用户通过 tests/fixtures/golden/review.html 逐条核对，于对话中确认",
+    "scope": "10 条用例的 expected 值全部按 review.html 展示的内容确认，未修改任何预期值",
+    "caveat": "全部 5 项取舍已于 2026-12-02 裁定，无遗留开放问题",
+    "resolved": [
+      {
+        "case": "g05",
+        "topic": "15/03/2024 按 日/月/年 解析",
+        "decision": "接受现状",
+        "risk": "若源系统实为月/日/年，日期会整体错位。已接受该风险，文档中需提示用户核对歧义日期。"
+      },
+      {
+        "case": "g06",
+        "topic": "列数与表头不符时静默丢列（3,000.00 变 3）",
+        "decision": "确认为缺陷，已修复：新增汇总告警 + report.column_mismatch 字段（v0.2.2）"
+      },
+      {
+        "case": "g03",
+        "topic": "同键不同值（C2 的 200 vs 999）静默保留首次出现",
+        "decision": "保留首次 + 告警（v0.2.4）：不改变去重策略，但输出汇总告警与 report.dedupe_value_conflicts",
+        "decided_at": "2026-12-02"
+      },
+      {
+        "case": "g07",
+        "topic": "示例配置未包含手机号校验规则",
+        "decision": "补宽松规则（v0.2.4）：允许 +86 前缀与空格/横线，只抓位数明显错误；expected 已更新并重新复核",
+        "decided_at": "2026-12-02"
+      },
+      {
+        "case": "g08",
+        "topic": "同批存在冲突时四条映射全部要求确认",
+        "decision": "保持整批确认（现状不变）。理由：CLI 无法表达「折叠展示」，放宽松会让用户漏看不冲突却映射错的字段",
+        "decided_at": "2026-12-02"
+      }
+    ],
+    "open_questions": []
+  }
+}

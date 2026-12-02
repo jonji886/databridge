@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DataBridge clean 配置",
+  "description": "clean --config 的结构：目标字段 + 映射 + 转换规则",
+  "type": "object",
+  "required": ["target_fields", "mappings"],
+  "properties": {
+    "target_fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "enum": ["string", "integer", "decimal", "date", "datetime", "boolean", "phone", "email", "enum"]},
+          "required": {"type": "boolean"},
+          "max_length": {"type": "integer", "minimum": 1},
+          "precision": {"type": "integer", "minimum": 1},
+          "scale": {"type": "integer", "minimum": 0, "maximum": 10},
+          "enum": {"type": "array", "items": {"type": "string"}},
+          "aliases": {"type": "array", "items": {"type": "string"}},
+          "pii": {"type": "boolean"},
+          "description": {"type": "string"},
+          "currency": {"type": "string"}
+        }
+      }
+    },
+    "mappings": {
+      "type": "object",
+      "description": "目标字段名 → 源列名",
+      "additionalProperties": {"type": "string"}
+    },
+    "rules": {
+      "type": "object",
+      "description": "目标字段名 → 规则数组，按顺序执行",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["rule_type"],
+          "properties": {
+            "rule_type": {
+              "type": "string",
+              "enum": ["trim", "lower", "upper", "default", "regex_replace", "enum_map", "date_parse",
+                       "number_parse", "currency_parse", "boolean_parse", "phone_normalize",
+                       "normalize_code", "multi_value_split", "concat", "lookup", "expression"]
+            },
+            "config": {"type": "object"},
+            "id": {"type": "string"},
+            "version": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    },
+    "on_lossy": {"type": "string", "enum": ["error", "warn", "allow"]},
+    "legacy_bool": {"type": "boolean"}
+  }
+}

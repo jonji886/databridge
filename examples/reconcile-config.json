@@ -1,0 +1,9 @@
+{
+  "fields": [
+    {"name": "客户编号", "type": "string"},
+    {"name": "客户名称", "type": "string"},
+    {"name": "信用额度", "type": "decimal"}
+  ],
+  "natural_key": ["客户编号"],
+  "amount_fields": ["信用额度"]
+}

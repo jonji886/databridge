@@ -1,0 +1,5 @@
+编号,手机号,邮箱
+1,13800001111,a@example.com
+2,+86 138-0000-2222,b@example.com
+3,1380000,not-an-email
+4,,c@example.com

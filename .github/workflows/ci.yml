@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: 内核测试 py${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      # 内核声称零第三方依赖，所以这里**不装 openpyxl**：
+      # 如果哪天有人在转换算子里偷偷 import 了 pandas，这一步会立刻红。
+      - run: python -m pip install pytest
+      - name: 安装内核（验证打包配置本身可用）
+        run: python -m pip install -e ./packages/databridge_core
+      - name: 确认没有偷偷引入第三方依赖
+        run: |
+          python - <<'PY'
+          import importlib.util, sys
+          leaked = [m for m in ("pandas", "openpyxl", "sqlalchemy", "pydantic", "fastapi")
+                    if importlib.util.find_spec(m)]
+          if leaked:
+              sys.exit(f"内核环境出现了不该有的依赖: {leaked}")
+          print("零第三方依赖 ✓")
+          PY
+      - name: 跑内核测试
+        run: python -m pytest packages/databridge_core/tests -q
+
+  cli:
+    name: CLI 集成测试 py${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e "./packages/databridge_core[readers,dev]"
+      # 这些用例真跑子进程，不 mock —— 目的就是证明用户敲的那条命令能跑
+      - name: 跑 CLI 集成测试
+        run: python -m pytest skills/databridge/tests -q
+
+  golden:
+    name: Golden Dataset 回归
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e "./packages/databridge_core[readers]"
+      - name: 跑 10 类脏数据基线
+        run: python tools/run_golden.py
+
+  skill-format:
+    name: SKILL.md 格式校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # SkillHub 与 Agent Skills 两套规范字段不同，这个校验器按平台规则自动识别。
+      # 平台的 --dry-run 查不出「无扩展名文件被拒」这类问题，所以本地也拦一道。
+      - name: 校验 frontmatter 与引用路径
+        run: python tools/validate_skill.py skills/databridge --check-cli
+
+  dist:
+    name: 发布包干净环境验收
+    runs-on: ubuntu-latest
+    needs: [core, cli]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+      - run: python -m pip install -e "./packages/databridge_core[readers]"
+      - name: 构建发布包（含冒烟测试）
+        run: python tools/build_skill_dist.py
+      # 这一步是整套 CI 里最有价值的一条：开发环境有 .pth 把内核塞进 sys.path，
+      # import 永远成功；只有在这里才会暴露路径算错这类问题。
+      - name: 在无任何第三方依赖的 venv 里验收
+        run: python tools/verify_dist.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: databridge-dist
+          path: dist/databridge-*.zip
+          retention-days: 7
